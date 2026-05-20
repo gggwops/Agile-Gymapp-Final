@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GymPro — Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --yellow:       #FFD600;
+  --yellow-dark:  #C9A800;
+  --yellow-bg:    rgba(255,214,0,.12);
+  --yellow-light: #FFFAE6;
+  --blue:         #1E3A8A;
+  --blue-dark:    #0F2744;
+  --blue-mid:     #2563EB;
+  --blue-light:   #DBEAFE;
+  --white:        #FFFFFF;
+  --text:         #1F2937;
+  --muted:        #6B7280;
+  --danger:       #DC2626;
+  --success:      #16A34A;
+  --mono:         'Space Mono', monospace;
+  --display:      'Bebas Neue', sans-serif;
+  --body:         'DM Sans', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: linear-gradient(135deg, #fff 0%, var(--yellow-light) 100%);
+  color: var(--text);
+  font-family: var(--body);
+  min-height: 100vh;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  background: linear-gradient(90deg, var(--yellow) 0%, #FFE96B 100%);
+  border-bottom: 3px solid var(--blue-dark);
+  box-shadow: 0 2px 12px rgba(30,58,138,.2);
+}
+.topbar-row1 {
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 28px; height: 60px;
+}
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.brand-title { font-family: var(--display); font-size: 32px; letter-spacing: 3px; color: var(--blue-dark); line-height: 1; }
+.brand-sub { font-family: var(--mono); font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: rgba(15,39,68,.55); }
+.topnav { display: flex; align-items: center; flex: 1; padding-left: 16px; gap: 2px; }
+.tnav {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 4px;
+  font-size: 13px; font-weight: 500; color: var(--blue-dark);
+  cursor: pointer; text-decoration: none; transition: all .15s;
+  border: 1px solid transparent;
+}
+.tnav:hover { background: rgba(15,39,68,.1); border-color: rgba(15,39,68,.15); }
+.tnav.active { background: rgba(15,39,68,.15); font-weight: 700; border-color: rgba(15,39,68,.2); }
+.topnav-right { display: flex; align-items: center; gap: 10px; }
+.user-chip {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--blue-dark); color: var(--yellow);
+  padding: 6px 14px; border-radius: 4px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 1px;
+}
+.topbar-row2 {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 28px;
+  background: rgba(255,255,255,.4);
+  border-top: 1px solid rgba(15,39,68,.15);
+  flex-wrap: wrap;
+}
+.stat-chip {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--white); border: 1px solid var(--yellow);
+  border-radius: 4px; padding: 5px 12px; font-size: 12px;
+}
+.stat-chip-label { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+.stat-chip-val { font-family: var(--display); font-size: 18px; color: var(--blue-dark); }
+
+/* ── LAYOUT ── */
+.main { margin-top: 115px; padding: 28px 32px; min-height: calc(100vh - 115px); }
+.page { display: none; animation: fadeIn .2s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── PAGE HEADER ── */
+.ph { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 2px solid var(--yellow); }
+.ph-title { font-family: var(--display); font-size: 44px; letter-spacing: 2px; color: var(--blue-dark); line-height: 1; }
+.ph-title span { color: var(--yellow-dark); }
+.ph-sub { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 1px; margin-top: 5px; }
+.sprint-badge { font-family: var(--mono); font-size: 10px; padding: 4px 10px; border: 1px solid var(--yellow); background: var(--yellow-light); color: var(--blue-dark); letter-spacing: 1px; border-radius: 3px; }
+
+/* ── STAT CARDS ── */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 14px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--white); border: 1px solid var(--yellow);
+  border-radius: 3px; padding: 18px 20px; position: relative; overflow: hidden;
+  box-shadow: 0 2px 8px rgba(255,214,0,.12);
+}
+.stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.stat-card.c1::before { background: var(--yellow); }
+.stat-card.c2::before { background: var(--blue-mid); }
+.stat-card.c3::before { background: var(--yellow-dark); }
+.stat-card.c4::before { background: var(--blue-dark); }
+.stat-card.c5::before { background: var(--success); }
+.stat-card.c6::before { background: var(--danger); }
+.s-label { font-family: var(--mono); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.s-val { font-family: var(--display); font-size: 40px; letter-spacing: 1px; line-height: 1.1; margin: 3px 0 2px; color: var(--blue-dark); }
+.s-note { font-size: 11px; color: var(--muted); }
+
+/* ── PANELS ── */
+.panel {
+  background: var(--white); border: 1px solid var(--yellow);
+  border-radius: 3px; padding: 22px; margin-bottom: 18px;
+  box-shadow: 0 2px 8px rgba(255,214,0,.1);
+}
+.panel-title {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--blue-dark); font-weight: 700; margin-bottom: 18px; padding-bottom: 10px;
+  border-bottom: 2px solid var(--blue);
+}
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+
+/* ── FORMS ── */
+.fg { display: flex; flex-direction: column; gap: 5px; }
+.fg.full { grid-column: 1/-1; }
+label { font-family: var(--mono); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+input, select, textarea {
+  background: var(--white); border: 1px solid #e2c84f; color: var(--text);
+  padding: 9px 12px; font-family: var(--body); font-size: 13px;
+  outline: none; width: 100%; border-radius: 3px; transition: border-color .15s;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--blue-dark); box-shadow: 0 0 0 2px rgba(15,39,68,.12);
+}
+select option { background: var(--white); }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 18px; font-family: var(--mono); font-size: 10px;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  cursor: pointer; border: 1px solid; border-radius: 3px;
+  transition: all .15s; background: none;
+}
+.btn-primary { border-color: var(--blue-dark); color: var(--blue-dark); background: rgba(15,39,68,.06); }
+.btn-primary:hover { background: var(--blue-dark); color: var(--yellow); }
+.btn-yellow { border-color: var(--yellow-dark); color: var(--blue-dark); background: var(--yellow); }
+.btn-yellow:hover { background: var(--yellow-dark); color: var(--white); }
+.btn-danger { border-color: var(--danger); color: var(--danger); }
+.btn-danger:hover { background: var(--danger); color: var(--white); }
+.btn-sm { padding: 5px 12px; font-size: 9px; }
+.btn-muted { border-color: #ccc; color: var(--muted); }
+.btn-muted:hover { border-color: var(--blue-dark); color: var(--blue-dark); }
+
+/* ── TABLE ── */
+.table-wrap { background: var(--white); border: 1px solid var(--yellow); border-radius: 3px; overflow: hidden; box-shadow: 0 2px 8px rgba(255,214,0,.1); margin-bottom: 18px; }
+.table-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid var(--yellow); background: var(--yellow-light); }
+.table-name { font-family: var(--mono); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--blue-dark); font-weight: 700; }
+table { width: 100%; border-collapse: collapse; }
+th { font-family: var(--mono); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: #fff; padding: 10px 14px; text-align: left; background: linear-gradient(90deg, var(--blue-dark), var(--blue)); }
+td { padding: 10px 14px; font-size: 13px; border-bottom: 1px solid var(--yellow-light); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--yellow-light); }
+
+/* ── BADGES ── */
+.badge { display: inline-block; font-family: var(--mono); font-size: 9px; letter-spacing: 1px; padding: 2px 7px; text-transform: uppercase; border-radius: 2px; }
+.badge-active  { background: rgba(22,163,74,.1);  color: #16A34A; border: 1px solid rgba(22,163,74,.3); }
+.badge-member  { background: var(--blue-light);   color: var(--blue-mid); border: 1px solid var(--blue-mid); }
+.badge-admin   { background: rgba(255,214,0,.2);  color: var(--yellow-dark); border: 1px solid var(--yellow); }
+.badge-full    { background: rgba(220,38,38,.08); color: var(--danger); border: 1px solid rgba(220,38,38,.25); }
+.badge-info    { background: var(--yellow-bg);    color: var(--yellow-dark); border: 1px solid var(--yellow); }
+.badge-inactive{ background: #f3f4f6; color: var(--muted); border: 1px solid #e5e7eb; }
+
+/* ── AUTH LAYOUT ── */
+.auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.auth-panel { border: 1px solid var(--yellow); border-radius: 3px; padding: 24px; background: var(--white); }
+.auth-panel.highlight { border-color: var(--blue-dark); border-top: 3px solid var(--blue-dark); }
+.auth-title { font-family: var(--display); font-size: 26px; letter-spacing: 2px; color: var(--blue-dark); margin-bottom: 18px; }
+
+/* ── PLAN CARDS ── */
+.plans-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(230px,1fr)); gap: 16px; margin-bottom: 18px; }
+.plan-card {
+  background: var(--white); border: 1px solid var(--yellow);
+  border-radius: 3px; padding: 22px; position: relative;
+  box-shadow: 0 2px 8px rgba(255,214,0,.1); transition: box-shadow .2s;
+}
+.plan-card:hover { box-shadow: 0 4px 16px rgba(30,58,138,.18); }
+.plan-card.featured { border-top: 4px solid var(--blue-dark); }
+.plan-name { font-family: var(--display); font-size: 26px; letter-spacing: 2px; color: var(--blue-dark); margin-bottom: 4px; }
+.plan-price { font-family: var(--display); font-size: 38px; color: var(--yellow-dark); line-height: 1; }
+.plan-period { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: 1px; margin-bottom: 14px; }
+.plan-features { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.plan-features li { font-size: 12px; color: var(--text); display: flex; align-items: center; gap: 7px; }
+.plan-features li::before { content: '✓'; color: var(--success); font-weight: 700; font-size: 12px; flex-shrink: 0; }
+.plan-current { background: rgba(22,163,74,.08); border: 1px solid rgba(22,163,74,.3); color: var(--success); font-family: var(--mono); font-size: 10px; padding: 5px 10px; text-align: center; border-radius: 3px; letter-spacing: 1px; margin-bottom: 10px; }
+
+/* ── CLASS CARDS ── */
+.classes-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(260px,1fr)); gap: 16px; margin-bottom: 18px; }
+.class-card {
+  background: var(--white); border: 1px solid var(--yellow);
+  border-left: 4px solid var(--blue-dark); border-radius: 3px;
+  padding: 18px; box-shadow: 0 2px 8px rgba(255,214,0,.1);
+  transition: box-shadow .2s;
+}
+.class-card:hover { box-shadow: 0 4px 14px rgba(30,58,138,.15); }
+.class-name { font-family: var(--display); font-size: 22px; letter-spacing: 1px; color: var(--blue-dark); margin-bottom: 4px; }
+.class-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.class-tag { font-family: var(--mono); font-size: 9px; letter-spacing: 1px; padding: 2px 7px; background: var(--yellow-bg); border: 1px solid var(--yellow); color: var(--blue-dark); border-radius: 2px; }
+.class-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--yellow-light); }
+.class-spots { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.class-trainer { font-size: 12px; color: var(--muted); }
+
+/* ── TRAINER CARDS ── */
+.trainer-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(240px,1fr)); gap: 16px; margin-bottom: 18px; }
+.trainer-card {
+  background: var(--white); border: 1px solid var(--yellow);
+  border-top: 4px solid var(--blue-dark); border-radius: 3px;
+  padding: 20px; box-shadow: 0 2px 8px rgba(255,214,0,.1); transition: all .2s;
+}
+.trainer-card:hover { box-shadow: 0 4px 16px rgba(30,58,138,.18); }
+.trainer-avatar {
+  width: 48px; height: 48px; border-radius: 50%; margin-bottom: 10px;
+  background: linear-gradient(135deg, var(--blue-dark), var(--blue-mid));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-size: 20px; color: var(--yellow);
+  border: 2px solid var(--yellow);
+}
+.trainer-name { font-family: var(--display); font-size: 20px; letter-spacing: 1px; color: var(--blue-dark); margin-bottom: 3px; }
+.trainer-spec { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+.trainer-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--yellow-light); }
+.trainer-hire { font-family: var(--mono); font-size: 9px; color: var(--muted); }
+
+/* ── TOAST ── */
+.toast-wrap { position: fixed; top: 125px; right: 18px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  padding: 11px 18px; font-family: var(--mono); font-size: 11px;
+  letter-spacing: 1px; border-left: 4px solid; background: var(--white);
+  border-top: 1px solid; border-right: 1px solid; border-bottom: 1px solid;
+  min-width: 260px; border-radius: 3px; animation: toastIn .2s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,.1);
+}
+.toast.ok  { border-left-color: var(--success); border-color: rgba(22,163,74,.25); color: var(--success); }
+.toast.err { border-left-color: var(--danger);  border-color: rgba(220,38,38,.25); color: var(--danger); }
+@keyframes toastIn { from { opacity:0; transform:translateX(16px); } to { opacity:1; transform:translateX(0); } }
+
+/* ── EMPTY STATE ── */
+.empty { text-align: center; padding: 50px 20px; color: var(--muted); }
+.empty-icon { font-size: 36px; margin-bottom: 10px; }
+.empty-msg { font-family: var(--mono); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; }
+
+/* ── MEMBER PROFILE ── */
+.profile-card {
+  background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue) 100%);
+  color: var(--white); border-radius: 3px; padding: 24px; margin-bottom: 18px;
+  border: 2px solid var(--yellow);
+}
+.member-hero {
+  background: linear-gradient(135deg, rgba(15,39,68,.98) 0%, rgba(30,58,138,.96) 55%, rgba(255,214,0,.14) 100%);
+  border: 1px solid rgba(255,214,0,.7);
+  border-radius: 3px;
+  padding: 26px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 24px rgba(15,39,68,.16);
+}
+.member-hero-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.member-hero-title {
+  font-family: var(--display);
+  font-size: 44px;
+  letter-spacing: 2px;
+  color: var(--yellow);
+  line-height: 1;
+}
+.member-hero-sub {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.78);
+  margin-top: 6px;
+}
+.member-hero-copy {
+  max-width: 640px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: rgba(255,255,255,.84);
+}
+.member-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+.metric-card {
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,214,0,.35);
+  border-radius: 3px;
+  padding: 14px 16px;
+  backdrop-filter: blur(3px);
+}
+.metric-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.62);
+  margin-bottom: 6px;
+}
+.metric-value {
+  font-family: var(--display);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--yellow);
+  margin-bottom: 4px;
+}
+.metric-note {
+  font-size: 12px;
+  color: rgba(255,255,255,.78);
+}
+.dashboard-panel {
+  background: linear-gradient(180deg, #fff 0%, #fffef6 100%);
+  border: 1px solid var(--yellow);
+  box-shadow: 0 2px 8px rgba(255,214,0,.1);
+}
+.dashboard-panel .panel-title {
+  color: var(--blue-dark);
+}
+.member-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.member-summary-card {
+  background: var(--white);
+  border: 1px solid var(--yellow);
+  border-radius: 3px;
+  padding: 18px;
+  box-shadow: 0 2px 8px rgba(255,214,0,.08);
+}
+.member-summary-card .summary-kicker {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.member-summary-card .summary-value {
+  font-family: var(--display);
+  font-size: 34px;
+  color: var(--blue-dark);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.member-summary-card .summary-note {
+  font-size: 12px;
+  color: var(--muted);
+}
+.member-content-grid {
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  gap: 18px;
+}
+.profile-name { font-family: var(--display); font-size: 32px; letter-spacing: 2px; color: var(--yellow); margin-bottom: 4px; }
+.profile-detail { font-family: var(--mono); font-size: 11px; letter-spacing: 1px; opacity: .8; margin-bottom: 2px; }
+.membership-ribbon {
+  background: var(--yellow); color: var(--blue-dark);
+  font-family: var(--mono); font-size: 11px; letter-spacing: 2px;
+  padding: 8px 16px; margin-top: 12px; border-radius: 3px;
+  display: inline-block; font-weight: 700;
+}
+
+/* ── HOURS SUMMARY TABLE ── */
+.hours-bar { height: 8px; background: var(--yellow-bg); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+.hours-fill { height: 100%; background: linear-gradient(90deg, var(--yellow), var(--blue-mid)); border-radius: 4px; transition: width .4s ease; }
+
+/* ── MODAL ── */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,39,68,.55); z-index: 500; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--white); border: 1px solid var(--yellow); border-top: 4px solid var(--blue-dark); border-radius: 3px; padding: 28px; width: 480px; max-width: 96vw; box-shadow: 0 8px 32px rgba(15,39,68,.3); }
+.modal-title { font-family: var(--display); font-size: 24px; letter-spacing: 2px; color: var(--blue-dark); margin-bottom: 20px; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--yellow-light); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 860px) {
+  .auth-grid, .two-col, .three-col { grid-template-columns: 1fr; }
+  .member-content-grid { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .main { padding: 18px; }
+  .topbar-row2 { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─────────────── TOPBAR ─────────────── -->
+<header class="topbar">
+  <div class="topbar-row1">
+    <div class="brand">
+      <div class="brand-title">GYMPRO</div>
+      <div class="brand-sub">Management System</div>
+    </div>
+    <nav class="topnav">
+      {% if user %}
+      <a href="/?page=dashboard" class="tnav {% if active_page=='dashboard' %}active{% endif %}">📊 Dashboard</a>
+      {% endif %}
+      <a href="/?page=members"   class="tnav {% if active_page=='members'   %}active{% endif %}">👥 Members</a>
+      {% if user and user.role == 'member' %}
+      <a href="/?page=plans"     class="tnav {% if active_page=='plans'     %}active{% endif %}">💳 Plans &amp; Billing</a>
+      {% endif %}
+      {% if user %}
+      <a href="/?page=classes"   class="tnav {% if active_page=='classes'   %}active{% endif %}">📅 Classes</a>
+      {% if user.role != 'member' %}
+      <a href="/?page=trainers"      class="tnav {% if active_page=='trainers' %}active{% endif %}">🏋 Trainers</a>
+      {% endif %}
+      {% endif %}
+      {% if user and user.role == 'manager' %}
+      <a href="/?page=add-trainer"   class="tnav {% if active_page=='add-trainer' %}active{% endif %}">➕ Add Trainer</a>
+      {% endif %}
+      {% if user and user.role == 'admin' %}
+      <a href="/?page=working-hours" class="tnav {% if active_page=='working-hours' %}active{% endif %}">⏱ Working Hours</a>
+      {% endif %}
+    </nav>
+    <div class="topnav-right">
+      {% if user %}
+      <div class="user-chip">
+        <span>{% if user.role == 'admin' %}⭐{% elif user.role == 'trainer' %}🏋{% else %}👤{% endif %}</span>
+        <span>{{ user.name }}</span>
+      </div>
+      <form method="POST" action="/logout" style="margin:0;">
+        <button class="btn btn-muted btn-sm" type="submit">Logout</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% if user and user.role == 'admin' and stats %}
+  <div class="topbar-row2">
+    <div class="stat-chip"><div class="stat-chip-label">Members</div><div class="stat-chip-val">{{ stats.members }}</div></div>
+    <div class="stat-chip"><div class="stat-chip-label">Active Plans</div><div class="stat-chip-val">{{ stats.memberships }}</div></div>
+    <div class="stat-chip"><div class="stat-chip-label">Classes</div><div class="stat-chip-val">{{ stats.classes }}</div></div>
+    <div class="stat-chip"><div class="stat-chip-label">Trainers</div><div class="stat-chip-val">{{ stats.trainers }}</div></div>
+    <div class="stat-chip"><div class="stat-chip-label">Total Hours</div><div class="stat-chip-val">{{ stats.total_hours }}</div></div>
+    <div class="stat-chip"><div class="stat-chip-label">Revenue</div><div class="stat-chip-val">£{{ "%.0f"|format(stats.revenue) }}</div></div>
+  </div>
+  {% elif user and user.role == 'trainer' %}
+  <div class="topbar-row2">
+    <div class="stat-chip"><div class="stat-chip-label">Role</div><div class="stat-chip-val">Trainer</div></div>
+    <div class="stat-chip"><div class="stat-chip-label">Assignments</div><div class="stat-chip-val">{{ trainer_assignments|length }}</div></div>
+    <div class="stat-chip"><div class="stat-chip-label">Logged Hours</div><div class="stat-chip-val">{{ trainer_hours }}</div></div>
+  </div>
+  {% endif %}
+</header>
+
+<!-- ─────────────── FLASH TOASTS ─────────────── -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="toast-wrap">
+  {% for cat, msg in messages %}
+  <div class="toast {{ cat }}">{{ msg }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<main class="main">
+
+<!-- ══════════════════════════════════════════════
+     PAGE 1: DASHBOARD
+══════════════════════════════════════════════ -->
+<section class="page {% if active_page=='dashboard' %}active{% endif %}">
+  <div class="ph">
+    <div>
+      <div class="ph-title">DASH<span>BOARD</span></div>
+      <div class="ph-sub">Overview of the gym management system</div>
+    </div>
+    <div class="sprint-badge">GymPro</div>
+  </div>
+
+  {% if user and user.role == 'admin' %}
+  <div class="stats-grid">
+    <div class="stat-card c1"><div class="s-label">Total Members</div><div class="s-val">{{ stats.members }}</div><div class="s-note">Registered users</div></div>
+    <div class="stat-card c2"><div class="s-label">Active Memberships</div><div class="s-val">{{ stats.memberships }}</div><div class="s-note">Plans and billing</div></div>
+    <div class="stat-card c3"><div class="s-label">Active Classes</div><div class="s-val">{{ stats.classes }}</div><div class="s-note">Classes and scheduling</div></div>
+    <div class="stat-card c4"><div class="s-label">Active Trainers</div><div class="s-val">{{ stats.trainers }}</div><div class="s-note">Trainer roster</div></div>
+    <div class="stat-card c5"><div class="s-label">Total Hours Logged</div><div class="s-val">{{ stats.total_hours }}</div><div class="s-note">Hours tracked</div></div>
+    <div class="stat-card c6"><div class="s-label">Active Revenue</div><div class="s-val">£{{ "%.0f"|format(stats.revenue) }}</div><div class="s-note">Billing totals</div></div>
+  </div>
+
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-title">Recent Assignments</div>
+      {% if assignments %}
+      <table>
+        <thead><tr><th>Trainer</th><th>Class</th><th>Date</th><th>Time</th></tr></thead>
+        <tbody>
+          {% for a in assignments[:5] %}
+          <tr>
+            <td>{{ a.trainer }}</td>
+            <td>{{ a.class_name }}</td>
+            <td>{{ a.assigned_date }}</td>
+            <td>{{ a.start_time }}–{{ a.end_time }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty"><div class="empty-icon">📅</div><div class="empty-msg">No assignments yet</div></div>
+      {% endif %}
+    </div>
+    <div class="panel">
+      <div class="panel-title">Trainer Hours Summary</div>
+      {% if hours_data %}
+      {% set max_h = hours_data[0].total_hours if hours_data[0].total_hours > 0 else 1 %}
+      {% for h in hours_data[:6] %}
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+          <span style="font-size:13px;font-weight:500;">{{ h.trainer_name }}</span>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--muted);">{{ h.total_hours }}h / {{ h.classes_taught }} classes</span>
+        </div>
+        <div class="hours-bar"><div class="hours-fill js-hours-fill" data-width="{{ (h.total_hours / max_h * 100)|int if (h.total_hours / max_h * 100)|int < 100 else 100 }}"></div></div>
+      </div>
+      {% endfor %}
+      {% else %}
+      <div class="empty"><div class="empty-icon">⏱</div><div class="empty-msg">No hours logged yet</div></div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% else %}
+  <!-- Member dashboard -->
+  <div class="panel">
+    <div class="panel-title">Welcome{% if user %}, {{ user.name }}{% endif %}!</div>
+    <div class="two-col">
+      <div>
+        <p style="font-size:14px;line-height:1.7;color:var(--muted);margin-bottom:16px;">
+          Welcome to GymPro. Use the navigation above to manage your membership, browse classes, and stay on track.
+        </p>
+        {% if my_membership %}
+        <div class="membership-ribbon" style="background:var(--blue-dark);color:var(--yellow);">
+          ✓ {{ my_membership.plan_name }} — valid until {{ my_membership.end_date }}
+        </div>
+        {% elif user and user.role == 'member' %}
+        <a href="/?page=plans" class="btn btn-yellow">💳 View Membership Plans</a>
+        {% endif %}
+      </div>
+      <div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;">Your Classes</div>
+        {% if my_reg_ids %}
+        <div style="font-family:var(--display);font-size:32px;color:var(--blue-dark);">{{ my_reg_ids|length }}</div>
+        <div style="font-size:12px;color:var(--muted);">classes registered</div>
+        {% else %}
+        <a href="/?page=classes" class="btn btn-primary">📅 Browse Classes</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Available Classes This Week</div>
+    <div class="classes-grid">
+      {% for c in classes[:3] %}
+      <div class="class-card">
+        <div class="class-name">{{ c.name }}</div>
+        <div class="class-meta">
+          <span class="class-tag">{{ c.category }}</span>
+          <span class="class-tag">{{ c.schedule_day }}</span>
+          <span class="class-tag">{{ c.schedule_time }}</span>
+        </div>
+        <div class="class-trainer">🏋 {{ c.trainer_name or 'TBA' }}</div>
+        <div class="class-footer">
+          <span class="class-spots">{{ c.enrolled }}/{{ c.max_capacity }} enrolled</span>
+          <a href="/?page=classes" class="btn btn-primary btn-sm">View</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+
+<!-- ══════════════════════════════════════════════
+     PAGE 2: MEMBERS
+══════════════════════════════════════════════ -->
+<section class="page {% if active_page=='members' %}active{% endif %}">
+  <div class="ph">
+    <div>
+      <div class="ph-title">MEM<span>BERS</span></div>
+      <div class="ph-sub">Member management</div>
+    </div>
+    <span class="sprint-badge">Members</span>
+  </div>
+
+  {% if not user %}
+  <!-- Guest: Login & Register -->
+  <div class="auth-grid">
+    <!-- Register -->
+    <div class="auth-panel">
+      <div class="auth-title">CREATE ACCOUNT</div>
+      <form method="POST" action="/register">
+        <div style="display:grid;gap:14px;">
+          <div class="two-col">
+            <div class="fg"><label>Full Name</label><input name="name" type="text" placeholder="John Smith" required></div>
+            <div class="fg"><label>Email</label><input name="email" type="email" placeholder="you@example.com" required></div>
+          </div>
+          <div class="fg"><label>Password</label><input name="password" type="password" placeholder="Min 8 chars, upper, lower, number" required></div>
+          <div class="two-col">
+            <div class="fg"><label>Phone</label><input name="phone" type="text" placeholder="07700 900000" required></div>
+            <div class="fg"><label>Address</label><input name="address" type="text" placeholder="123 High St" required></div>
+          </div>
+          <button type="submit" class="btn btn-yellow" style="width:100%;justify-content:center;">Register →</button>
+        </div>
+      </form>
+    </div>
+    <!-- Login -->
+    <div class="auth-panel highlight">
+      <div class="auth-title">LOGIN</div>
+      <form method="POST" action="/login">
+        <div style="display:grid;gap:14px;">
+          <div class="fg"><label>Email</label><input name="email" type="email" placeholder="email@example.com" required></div>
+          <div class="fg"><label>Password</label><input name="password" type="password" placeholder="Password" required></div>
+          <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Login →</button>
+          <div style="font-family:var(--mono);font-size:9px;color:var(--muted);text-align:center;letter-spacing:1px;line-height:1.6;">
+            DEMO ADMIN: admin@gym.com / Admin@123
+            <br>
+            DEMO MANAGER: manager@gym.com / Manager@123
+            <br>
+            DEMO TRAINER: james@gympro.com / James@123
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- Logged-in user profile -->
+  <div class="member-hero">
+    <div class="member-hero-top">
+      <div>
+        <div class="member-hero-title">WELCOME, {{ user.name | upper }}</div>
+        <div class="member-hero-sub">Your personal gym overview</div>
+      </div>
+      {% if my_membership %}
+      <div class="membership-ribbon">✓ {{ my_membership.plan_name }} · valid until {{ my_membership.end_date }}</div>
+      {% else %}
+      <div class="membership-ribbon" style="background:rgba(255,255,255,.12);color:rgba(255,255,255,.82);">No active membership</div>
+      {% endif %}
+    </div>
+    <div class="member-hero-copy">
+      Track your membership, check your classes, and keep your training plan in one place. This dashboard highlights your activity, schedule, and profile details at a glance.
+    </div>
+    <div class="member-metrics">
+      <div class="metric-card">
+        <div class="metric-label">Registered Classes</div>
+        <div class="metric-value">{{ my_reg_ids|length }}</div>
+        <div class="metric-note">Classes you are currently enrolled in</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Progress Weeks</div>
+        <div class="metric-value">{{ member_progress|length }}</div>
+        <div class="metric-note">Your current 12-week progress plan</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Routine</div>
+        <div class="metric-value">{{ member_profile.visits_per_week if member_profile and member_profile.visits_per_week else 0 }}</div>
+        <div class="metric-note">Visits planned per week</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Preferred Class</div>
+        <div class="metric-value" style="font-size:24px;line-height:1.15;">{{ user.preferred_class or 'General Fitness' }}</div>
+        <div class="metric-note">Your primary training focus</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="member-content-grid">
+    <div>
+      <div class="profile-card">
+        <div class="profile-name">{{ user.name | upper }}</div>
+        <div class="profile-detail">📧 {{ user.email }}</div>
+        <div class="profile-detail">📱 {{ user.phone }}</div>
+        <div class="profile-detail">📍 {{ user.address }}</div>
+        <div class="profile-detail">🏋 Preferred Class: {{ user.preferred_class or 'General Fitness' }}</div>
+        {% if my_membership %}
+        <div class="membership-ribbon">✓ {{ my_membership.plan_name }} — until {{ my_membership.end_date }}</div>
+        {% else %}
+        <div class="membership-ribbon" style="background:rgba(255,255,255,.15);color:rgba(255,255,255,.7);">No active membership</div>
+        {% endif %}
+      </div>
+      <div class="panel dashboard-panel">
+        <div class="panel-title">Update Profile</div>
+        <form method="POST" action="/update-profile">
+          <div style="display:grid;gap:14px;">
+            <div class="fg"><label>Phone</label><input name="phone" value="{{ user.phone }}" required></div>
+            <div class="fg"><label>Address</label><input name="address" value="{{ user.address }}" required></div>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+
+      {% if user.role == 'member' and member_profile %}
+      <div class="panel dashboard-panel">
+        <div class="panel-title">Membership Profile</div>
+        <div class="two-col">
+          <div>
+            <div style="font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:1px;margin-bottom:8px;">Membership Type</div>
+            <div style="font-family:var(--display);font-size:28px;color:var(--blue-dark);">{{ member_profile.abonnement_type or 'Standard' }}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:6px;">Birthday: {{ member_profile.birthday or '—' }} · Age: {{ member_profile.age or '—' }}</div>
+          </div>
+          <div>
+            <div style="font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:1px;margin-bottom:8px;">Gym Routine</div>
+            <div style="font-size:13px;color:var(--text);margin-bottom:4px;">{{ member_profile.visits_per_week or 0 }} visits per week</div>
+            <div style="font-size:12px;color:var(--muted);">{{ member_profile.training_days or 'No fixed days' }}</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:14px;">
+          <div style="border:1px solid var(--yellow);border-radius:3px;padding:12px;background:var(--yellow-light);">
+            <div style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">Favourite Lessons</div>
+            <div style="margin-top:6px;font-size:13px;">{{ member_profile.favourite_lessons or user.preferred_class or 'General Fitness' }}</div>
+          </div>
+          <div style="border:1px solid var(--yellow);border-radius:3px;padding:12px;background:var(--yellow-light);">
+            <div style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">Average Session</div>
+            <div style="margin-top:6px;font-size:13px;">{{ member_profile.avg_minutes_in_gym or 0 }} mins · {{ member_profile.avg_check_in or '—' }} to {{ member_profile.avg_check_out or '—' }}</div>
+          </div>
+          <div style="border:1px solid var(--yellow);border-radius:3px;padding:12px;background:var(--yellow-light);">
+            <div style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">Add-ons</div>
+            <div style="margin-top:6px;font-size:13px;">Drink: {{ 'Yes' if member_profile.has_drink_subscription else 'No' }} · Sauna: {{ 'Yes' if member_profile.uses_sauna else 'No' }}</div>
+          </div>
+          <div style="border:1px solid var(--yellow);border-radius:3px;padding:12px;background:var(--yellow-light);">
+            <div style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">Coaching</div>
+            <div style="margin-top:6px;font-size:13px;">PT: {{ 'Yes' if member_profile.has_personal_training else 'No' }}{% if member_profile.personal_trainer_name %} · {{ member_profile.personal_trainer_name }}{% endif %}</div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if user.role == 'admin' %}
+    <div>
+      <div class="table-wrap">
+        <div class="table-head">
+          <span class="table-name">All Members ({{ members|length }})</span>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Preferred Class</th><th>Membership</th><th>Favourite Lessons</th><th>Role</th><th>Joined</th><th></th></tr></thead>
+          <tbody>
+            {% for m in members %}
+            <tr>
+              <td style="font-family:var(--mono);font-size:10px;color:var(--muted);">#{{ m.id }}</td>
+              <td><strong>{{ m.name }}</strong></td>
+              <td style="font-family:var(--mono);font-size:11px;">{{ m.email }}</td>
+              <td>{{ m.phone }}</td>
+              <td>{{ m.preferred_class or 'General Fitness' }}</td>
+              <td>{{ m.abonnement_type or '—' }}</td>
+              <td>{{ m.favourite_lessons or '—' }}</td>
+              <td>
+                {% if m.role == 'admin' %}<span class="badge badge-admin">Admin</span>
+                {% else %}<span class="badge badge-member">Member</span>{% endif %}
+              </td>
+              <td style="font-family:var(--mono);font-size:10px;color:var(--muted);">{{ m.joined_at[:10] if m.joined_at else '—' }}</td>
+              <td>
+                {% if m.role != 'admin' %}
+                <form method="POST" action="/admin/members/delete/{{ m.id }}" onsubmit="return confirm('Remove {{ m.name }}?')">
+                  <button class="btn btn-danger btn-sm" type="submit">✕</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="panel dashboard-panel">
+      <div class="panel-title">My Registrations</div>
+      {% if my_reg_ids %}
+      {% for c in classes if c.id in my_reg_ids %}
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--yellow-light);gap:12px;">
+        <div>
+          <div style="font-weight:600;">{{ c.name }}</div>
+          <div style="font-size:12px;color:var(--muted);">{{ c.schedule_day }} {{ c.schedule_time }} · {{ c.duration_mins }}min</div>
+        </div>
+        <form method="POST" action="/classes/cancel/{{ c.id }}">
+          <button class="btn btn-danger btn-sm" type="submit">Cancel</button>
+        </form>
+      </div>
+      {% endfor %}
+      {% else %}
+      <div class="empty"><div class="empty-icon">📅</div><div class="empty-msg">No classes registered yet</div></div>
+      <a href="/?page=classes" class="btn btn-primary" style="margin-top:12px;">Browse Classes</a>
+      {% endif %}
+    </div>
+
+    <div class="panel dashboard-panel">
+      <div class="panel-title">12 Week Progress</div>
+      {% if member_progress %}
+      <table>
+        <thead><tr><th>Week</th><th>Focus Area</th><th>Goal</th><th>Workouts</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for progress in member_progress %}
+          <tr>
+            <td style="font-family:var(--mono);font-size:11px;">Week {{ progress.week_no }}</td>
+            <td><strong>{{ progress.focus_area }}</strong></td>
+            <td>{{ progress.goal }}</td>
+            <td>{{ progress.workouts_completed }}</td>
+            <td><span class="badge {% if progress.status == 'complete' %}badge-active{% else %}badge-info{% endif %}">{{ progress.status }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty"><div class="empty-icon">📈</div><div class="empty-msg">No progress plan yet</div></div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+
+
+<!-- ══════════════════════════════════════════════
+     PAGE 3: PLANS & BILLING
+══════════════════════════════════════════════ -->
+{% if user and user.role == 'member' %}
+<section class="page {% if active_page=='plans' %}active{% endif %}">
+  <div class="ph">
+    <div>
+      <div class="ph-title">PLANS &amp; <span>BILLING</span></div>
+      <div class="ph-sub">Membership plans and payments</div>
+    </div>
+    <span class="sprint-badge">Plans</span>
+  </div>
+
+  <!-- Plan cards -->
+  <div class="plans-grid">
+    {% for p in plans %}
+    <div class="plan-card {% if loop.index == 3 %}featured{% endif %}">
+      <div class="plan-name">{{ p.name }}</div>
+      <div class="plan-price">£{{ "%.2f"|format(p.price) }}</div>
+      <div class="plan-period">/ {{ p.duration_days }} days</div>
+      {% if p.description %}<div style="font-size:12px;color:var(--muted);margin-bottom:10px;">{{ p.description }}</div>{% endif %}
+      {% if p.features %}
+      <ul class="plan-features">
+        {% for feat in p.features.split('|') %}
+        <li>{{ feat }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% if user and user.role == 'member' %}
+        {% if my_membership and my_membership.plan_id == p.id %}
+        <div class="plan-current">✓ Current Plan</div>
+        {% else %}
+        <form method="POST" action="/plans/subscribe">
+          <input type="hidden" name="plan_id" value="{{ p.id }}">
+          <div class="fg" style="margin-bottom:10px;">
+            <label>Payment Method</label>
+            <select name="payment_method">
+              <option value="card">Credit / Debit Card</option>
+              <option value="cash">Cash</option>
+              <option value="bank_transfer">Bank Transfer</option>
+              <option value="direct_debit">Direct Debit</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-yellow" style="width:100%;justify-content:center;">Subscribe →</button>
+        </form>
+        {% endif %}
+      {% endif %}
+      {% if user and user.role == 'admin' %}
+      <form method="POST" action="/admin/plans/delete/{{ p.id }}" onsubmit="return confirm('Deactivate this plan?')" style="margin-top:8px;">
+        <button class="btn btn-danger btn-sm" type="submit" style="width:100%;justify-content:center;">Deactivate</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if user and user.role == 'admin' %}
+  <div class="two-col">
+    <!-- Add Plan Form -->
+    <div class="panel">
+      <div class="panel-title">Add New Plan</div>
+      <form method="POST" action="/admin/plans/add">
+        <div style="display:grid;gap:14px;">
+          <div class="two-col">
+            <div class="fg"><label>Plan Name</label><input name="name" placeholder="e.g. Gold" required></div>
+            <div class="fg"><label>Price (£)</label><input name="price" type="number" step="0.01" min="0" placeholder="29.99" required></div>
+          </div>
+          <div class="fg"><label>Duration (days)</label><input name="duration_days" type="number" min="1" placeholder="30" required></div>
+          <div class="fg"><label>Description</label><input name="description" placeholder="Short description"></div>
+          <div class="fg"><label>Features (pipe-separated)</label><textarea name="features" rows="2" placeholder="Gym Floor|Locker Room|Group Classes"></textarea></div>
+          <button type="submit" class="btn btn-primary">Add Plan</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Billing Records -->
+    <div class="table-wrap">
+      <div class="table-head">
+        <span class="table-name">Billing Records ({{ billing_rows|length }})</span>
+      </div>
+      {% if billing_rows %}
+      <table>
+        <thead><tr><th>Member</th><th>Plan</th><th>Start</th><th>End</th><th>Paid</th><th>Method</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for b in billing_rows %}
+          <tr>
+            <td><strong>{{ b.member_name }}</strong></td>
+            <td>{{ b.plan_name }}</td>
+            <td style="font-family:var(--mono);font-size:10px;">{{ b.start_date }}</td>
+            <td style="font-family:var(--mono);font-size:10px;">{{ b.end_date }}</td>
+            <td style="font-family:var(--mono);font-size:11px;">£{{ "%.2f"|format(b.amount_paid) }}</td>
+            <td style="font-size:11px;">{{ b.payment_method }}</td>
+            <td><span class="badge {% if b.status=='active' %}badge-active{% else %}badge-inactive{% endif %}">{{ b.status }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty"><div class="empty-icon">💳</div><div class="empty-msg">No billing records yet</div></div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+
+<!-- ══════════════════════════════════════════════
+     PAGE 4: CLASSES
+══════════════════════════════════════════════ -->
+<section class="page {% if active_page=='classes' %}active{% endif %}">
+  <div class="ph">
+    <div>
+      <div class="ph-title">CLASS <span>SCHEDULE</span></div>
+      <div class="ph-sub">Class and activity scheduling</div>
+    </div>
+    <span class="sprint-badge">Classes</span>
+  </div>
+
+  {% if user and user.role in ['admin', 'manager'] %}
+  <!-- Admin: Add Class Form -->
+  <div class="panel" style="margin-bottom:22px;">
+    <div class="panel-title">Add New Class</div>
+    <form method="POST" action="/admin/classes/add">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;">
+        <div class="fg"><label>Class Name</label><input name="name" placeholder="e.g. Spin Cycle" required></div>
+        <div class="fg"><label>Category</label>
+          <select name="category">
+            <option value="">— Category —</option>
+            <option>Cardio</option><option>Strength</option><option>Mind &amp; Body</option>
+            <option>Combat</option><option>Dance</option><option>Aqua</option><option>Fitness</option>
+          </select>
+        </div>
+        <div class="fg"><label>Duration (mins)</label><input name="duration_mins" type="number" value="60" min="15"></div>
+        <div class="fg"><label>Max Capacity</label><input name="max_capacity" type="number" value="20" min="1"></div>
+        <div class="fg"><label>Day</label>
+          <select name="schedule_day">
+            <option value="">— Day —</option>
+            <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+            <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+          </select>
+        </div>
+        <div class="fg"><label>Time</label><input name="schedule_time" type="time"></div>
+        <div class="fg"><label>Trainer</label>
+          <select name="trainer_id">
+            <option value="">— Assign Trainer —</option>
+            {% for t in trainers %}
+            <option value="{{ t.id }}">{{ t.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="fg" style="grid-column:1/-1;"><label>Description</label><input name="description" placeholder="Brief description"></div>
+        <div class="fg"><button type="submit" class="btn btn-primary" style="height:100%;min-height:40px;">Add Class</button></div>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+
+  <!-- Class Cards -->
+  {% if classes %}
+  <div class="classes-grid">
+    {% for c in classes %}
+    <div class="class-card">
+      <div class="class-name">{{ c.name }}</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">{{ c.description or '' }}</div>
+      <div class="class-meta">
+        {% if c.category %}<span class="class-tag">{{ c.category }}</span>{% endif %}
+        {% if c.schedule_day %}<span class="class-tag">{{ c.schedule_day }}</span>{% endif %}
+        {% if c.schedule_time %}<span class="class-tag">{{ c.schedule_time }}</span>{% endif %}
+        <span class="class-tag">{{ c.duration_mins }}min</span>
+      </div>
+      <div class="class-trainer">🏋 {{ c.trainer_name or 'No trainer assigned' }}</div>
+      <div class="class-footer">
+        <div>
+          <div class="class-spots">{{ c.enrolled }}/{{ c.max_capacity }} enrolled</div>
+          {% if c.enrolled >= c.max_capacity %}
+          <span class="badge badge-full" style="margin-top:3px;">Full</span>
+          {% endif %}
+        </div>
+        {% if user and user.role != 'admin' %}
+          {% if c.id in my_reg_ids %}
+          <form method="POST" action="/classes/cancel/{{ c.id }}">
+            <button class="btn btn-muted btn-sm" type="submit">Cancel</button>
+          </form>
+          {% elif c.enrolled < c.max_capacity %}
+          <form method="POST" action="/classes/register/{{ c.id }}">
+            <button class="btn btn-yellow btn-sm" type="submit">Register</button>
+          </form>
+          {% else %}
+          <button class="btn btn-muted btn-sm" disabled>Full</button>
+          {% endif %}
+        {% elif user and user.role in ['admin', 'manager'] %}
+        <form method="POST" action="/admin/classes/delete/{{ c.id }}" onsubmit="return confirm('Remove this class?')">
+          <button class="btn btn-danger btn-sm" type="submit">✕ Remove</button>
+        </form>
+        {% else %}
+        <a href="/?page=members" class="btn btn-muted btn-sm">Login</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty"><div class="empty-icon">📅</div><div class="empty-msg">No classes scheduled yet</div></div>
+  {% endif %}
+</section>
+
+
+<!-- ══════════════════════════════════════════════
+     PAGE 5: TRAINERS
+══════════════════════════════════════════════ -->
+{% if user and user.role in ['admin', 'manager', 'trainer'] %}
+<section class="page {% if active_page in ['trainers', 'add-trainer', 'working-hours'] %}active{% endif %}">
+  <div class="ph">
+    <div>
+      {% if active_page=='add-trainer' %}
+      <div class="ph-title">ADD <span>TRAINER</span></div>
+      <div class="ph-sub">Add and manage trainer profiles</div>
+      {% elif active_page=='working-hours' %}
+      <div class="ph-title">WORKING <span>HOURS</span></div>
+      <div class="ph-sub">Track and review trainer hours</div>
+      {% elif user.role == 'trainer' %}
+      <div class="ph-title">MY <span>TRAINER</span></div>
+      <div class="ph-sub">Your assignments and logged hours</div>
+      {% else %}
+      <div class="ph-title">TRAINERS &amp; <span>HOURS</span></div>
+      <div class="ph-sub">Trainer assignment and hour tracking</div>
+      {% endif %}
+    </div>
+    <span class="sprint-badge">Trainers</span>
+  </div>
+
+  {% if user.role == 'trainer' %}
+  <div class="two-col" style="margin-bottom:18px;">
+    <div class="profile-card">
+      <div class="profile-name">{{ user.name | upper }}</div>
+      <div class="profile-detail">📧 {{ user.email }}</div>
+      <div class="profile-detail">📱 {{ user.phone or '—' }}</div>
+      <div class="profile-detail">🏋 Specializations: {{ user.address or '—' }}</div>
+      <div class="membership-ribbon">Active trainer profile</div>
+    </div>
+    <div class="profile-card" style="background:linear-gradient(145deg,var(--blue-dark),#0b1933);">
+      <div class="profile-name">HOURS</div>
+      <div class="profile-detail">Total logged hours</div>
+      <div style="font-family:var(--display);font-size:42px;line-height:1;color:var(--yellow);margin:14px 0 8px;">{{ trainer_hours }}h</div>
+      <div class="profile-detail">Tracked automatically from class assignments and manual logs.</div>
+    </div>
+  </div>
+
+  <div class="table-wrap" style="margin-bottom:18px;">
+    <div class="table-head">
+      <span class="table-name">My Scheduled Classes</span>
+    </div>
+    {% if trainer_assignments %}
+    <div class="trainer-grid">
+      {% for a in trainer_assignments %}
+      <div class="trainer-card" style="text-align:left;">
+        <div class="trainer-name" style="font-size:20px;margin-bottom:8px;">{{ a.class_name }}</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">{{ a.category or 'General' }}</div>
+        <div style="display:grid;gap:6px;font-size:12px;color:var(--ink);margin-bottom:10px;">
+          <div>📅 {{ a.assigned_date }} {% if a.schedule_day %}({{ a.schedule_day }}){% endif %}</div>
+          <div>⏰ {{ a.start_time }} - {{ a.end_time }}{% if a.schedule_time %} | Class time: {{ a.schedule_time }}{% endif %}</div>
+          <div>👥 {{ a.enrolled }} member{% if a.enrolled != 1 %}s{% endif %}</div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;">
+          <strong style="color:var(--ink);">Members:</strong>
+          {% if a.member_names %}
+          {{ a.member_names }}
+          {% else %}
+          No members registered yet.
+          {% endif %}
+        </div>
+        <div style="margin-top:12px;">
+          <span class="badge {% if a.status=='scheduled' %}badge-info{% else %}badge-active{% endif %}">{{ a.status }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty"><div class="empty-icon">📅</div><div class="empty-msg">No assignments found</div></div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if user.role in ['admin', 'manager'] and (user.role == 'admin' or active_page == 'trainers') %}
+  <!-- Trainer Cards -->
+  <div class="trainer-grid">
+    {% for t in trainers %}
+    <div class="trainer-card">
+      <div class="trainer-avatar">{{ t.name[0] }}</div>
+      <div class="trainer-name">{{ t.name }}</div>
+      <div class="trainer-spec">{{ t.specializations or 'General' }}</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">📧 {{ t.email }}</div>
+      {% if t.phone %}<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">📱 {{ t.phone }}</div>{% endif %}
+      <div class="trainer-footer">
+        <div>
+          <span class="badge {% if t.status=='active' %}badge-active{% else %}badge-inactive{% endif %}">{{ t.status }}</span>
+          <div class="trainer-hire">Hired: {{ t.hire_date or '—' }}</div>
+        </div>
+        {% if t.status == 'active' %}
+        <form method="POST" action="/admin/trainers/delete/{{ t.id }}" onsubmit="return confirm('Deactivate {{ t.name }}?')">
+          <button class="btn btn-danger btn-sm" type="submit">Deactivate</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if user.role == 'manager' and active_page == 'add-trainer' %}
+  <div class="table-wrap" style="margin-bottom:18px;">
+    <div class="table-head">
+      <span class="table-name">Trainer List ({{ trainers|length }})</span>
+    </div>
+    {% if trainers %}
+    <table>
+      <thead><tr><th>Trainer</th><th>Specializations</th><th>Status</th><th>Phone</th><th>Hire Date</th></tr></thead>
+      <tbody>
+        {% for t in trainers %}
+        <tr>
+          <td><strong>{{ t.name }}</strong><div style="font-size:11px;color:var(--muted);">{{ t.email }}</div></td>
+          <td>{{ t.specializations or 'General' }}</td>
+          <td><span class="badge {% if t.status=='active' %}badge-active{% else %}badge-inactive{% endif %}">{{ t.status }}</span></td>
+          <td>{{ t.phone or '—' }}</td>
+          <td style="font-family:var(--mono);font-size:11px;">{{ t.hire_date or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty"><div class="empty-icon">🏋</div><div class="empty-msg">No trainers available</div></div>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Add New Trainer</div>
+    <form method="POST" action="/admin/trainers/add">
+      <div style="display:grid;gap:12px;">
+        <div class="two-col">
+          <div class="fg"><label>Full Name</label><input name="name" placeholder="Jane Doe" required></div>
+          <div class="fg"><label>Email</label><input name="email" type="email" placeholder="jane@gympro.com" required></div>
+        </div>
+        <div class="two-col">
+          <div class="fg"><label>Password</label><input name="password" type="password" placeholder="StrongPass1" required></div>
+          <div class="fg"><label>Address</label><input name="address" placeholder="Street, City"></div>
+        </div>
+        <div class="two-col">
+          <div class="fg"><label>Phone</label><input name="phone" placeholder="07700 900000"></div>
+          <div class="fg"><label>Hire Date</label><input name="hire_date" type="date" value="{{ today }}"></div>
+        </div>
+        <div class="fg"><label>Specializations</label><input name="specializations" placeholder="e.g. Yoga, CrossFit"></div>
+        <button type="submit" class="btn btn-primary">Add Trainer</button>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if user.role == 'admin' and active_page == 'working-hours' %}
+  <div class="panel">
+    <div class="panel-title">Record Working Hours (Manual)</div>
+    <form method="POST" action="/admin/hours/add">
+      <div style="display:grid;gap:12px;">
+        <div class="fg"><label>Trainer</label>
+          <select name="trainer_id" required>
+            <option value="">— Select Trainer —</option>
+            {% for t in trainers %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="two-col">
+          <div class="fg"><label>Date</label><input name="work_date" type="date" value="{{ today }}" required></div>
+          <div class="fg"><label>Hours Worked</label><input name="hours_worked" type="number" step="0.5" min="0.5" max="24" placeholder="2.0" required></div>
+        </div>
+        <div class="fg"><label>Description</label><input name="description" placeholder="e.g. Personal training session"></div>
+        <button type="submit" class="btn btn-primary">Record Hours</button>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if user.role in ['admin', 'manager'] and (user.role == 'admin' or active_page == 'trainers') %}
+  <!-- Assign Trainer to Class -->
+  <div class="panel">
+    <div class="panel-title">Assign Trainer to Class</div>
+    <form method="POST" action="/admin/assignments/add">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;">
+        <div class="fg"><label>Class Category</label>
+          <select id="assign-category">
+            <option value="">— All Categories —</option>
+            {% for cat in class_categories %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="fg"><label>Trainer</label>
+          <select id="assign-trainer" name="trainer_id" required>
+            <option value="">— Select Trainer —</option>
+            {% for t in trainers %}<option value="{{ t.id }}">{{ t.name }} — {{ t.status }}</option>{% endfor %}
+          </select>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">
+            Shows specialization match and availability for selected date/time.
+          </div>
+        </div>
+        <div class="fg"><label>Class</label>
+          <select id="assign-class" name="class_id" required>
+            <option value="">— Select Class —</option>
+            {% for c in classes %}<option value="{{ c.id }}" data-category="{{ (c.category or '')|trim }}">{{ c.name }}{% if c.category %} ({{ c.category }}){% endif %} — {{ c.enrolled }} members{% if c.trainer_name %} — Current: {{ c.trainer_name }}{% endif %}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="fg"><label>Date</label><input id="assign-date" name="assigned_date" type="date" value="{{ today }}" required></div>
+        <div class="fg"><label>Start Time</label><input id="assign-start" name="start_time" type="time" required></div>
+        <div class="fg"><label>End Time</label><input id="assign-end" name="end_time" type="time" required></div>
+        <div class="fg" style="align-self:flex-end;"><button type="submit" class="btn btn-yellow" style="width:100%;justify-content:center;height:40px;">Assign →</button></div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Assignments Table -->
+  <div class="table-wrap" style="margin-bottom:18px;">
+    <div class="table-head">
+      <span class="table-name">Recent Assignments</span>
+    </div>
+    {% if assignments %}
+    <table>
+      <thead><tr><th>Trainer</th><th>Class</th><th>Date</th><th>Start</th><th>End</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for a in assignments %}
+        <tr>
+          <td><strong>{{ a.trainer }}</strong></td>
+          <td>{{ a.class_name }}</td>
+          <td style="font-family:var(--mono);font-size:11px;">{{ a.assigned_date }}</td>
+          <td style="font-family:var(--mono);font-size:11px;">{{ a.start_time }}</td>
+          <td style="font-family:var(--mono);font-size:11px;">{{ a.end_time }}</td>
+          <td><span class="badge {% if a.status=='scheduled' %}badge-info{% else %}badge-active{% endif %}">{{ a.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty"><div class="empty-icon">📅</div><div class="empty-msg">No assignments yet</div></div>
+    {% endif %}
+  </div>
+
+  <div class="table-wrap" style="margin-bottom:18px;">
+    <div class="table-head">
+      <span class="table-name">Class Member Load</span>
+    </div>
+    {% if classes %}
+    <table>
+      <thead><tr><th>Class</th><th>Category</th><th>Members</th><th>Assigned Trainer</th><th>Capacity</th></tr></thead>
+      <tbody>
+        {% for c in classes %}
+        <tr>
+          <td><strong>{{ c.name }}</strong></td>
+          <td>{{ c.category or '—' }}</td>
+          <td>{{ c.enrolled }}</td>
+          <td>{{ c.trainer_name or 'Unassigned' }}</td>
+          <td>{{ c.max_capacity }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty"><div class="empty-icon">📘</div><div class="empty-msg">No classes available</div></div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if user.role == 'admin' and active_page == 'working-hours' %}
+  <!-- Hours Summary Table -->
+  <div class="table-wrap">
+    <div class="table-head">
+      <span class="table-name">Trainer Hours Summary</span>
+      <a href="/admin/reports/trainers/export" class="btn btn-primary btn-sm">Export CSV</a>
+    </div>
+    {% if hours_data %}
+    {% set max_h = hours_data[0].total_hours if hours_data[0].total_hours > 0 else 1 %}
+    <table>
+      <thead><tr><th>Trainer</th><th>Specializations</th><th>Total Hours</th><th>Classes Taught</th><th>Progress</th></tr></thead>
+      <tbody>
+        {% for h in hours_data %}
+        <tr>
+          <td><strong>{{ h.trainer_name }}</strong></td>
+          <td style="font-size:12px;color:var(--muted);">{{ h.specializations or '—' }}</td>
+          <td style="font-family:var(--display);font-size:22px;color:var(--blue-dark);">{{ h.total_hours }}h</td>
+          <td style="font-family:var(--mono);font-size:11px;">{{ h.classes_taught }}</td>
+          <td style="min-width:120px;">
+            <div class="hours-bar"><div class="hours-fill js-hours-fill" data-width="{{ (h.total_hours / max_h * 100)|int if (h.total_hours / max_h * 100)|int < 100 else 100 }}"></div></div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty"><div class="empty-icon">⏱</div><div class="empty-msg">No hours logged yet</div></div>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if user and user.role == 'member' and active_page=='plans' %}
+<section class="page active" style="margin-top:18px;">
+  <div class="table-wrap">
+    <div class="table-head">
+      <span class="table-name">My Payment History</span>
+    </div>
+    {% if my_payment_history %}
+    <table>
+      <thead><tr><th>Plan</th><th>Paid</th><th>Method</th><th>Start</th><th>End</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for p in my_payment_history %}
+        <tr>
+          <td><strong>{{ p.plan_name }}</strong></td>
+          <td>£{{ "%.2f"|format(p.amount_paid) }}</td>
+          <td>{{ p.payment_method }}</td>
+          <td style="font-family:var(--mono);font-size:11px;">{{ p.start_date }}</td>
+          <td style="font-family:var(--mono);font-size:11px;">{{ p.end_date }}</td>
+          <td><span class="badge {% if p.status=='active' %}badge-active{% else %}badge-inactive{% endif %}">{{ p.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty"><div class="empty-icon">💳</div><div class="empty-msg">No payment history yet</div></div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+</main>
+
+<script>
+// Auto-dismiss toasts after 4 seconds
+document.querySelectorAll('.toast').forEach(t => {
+  setTimeout(() => { t.style.opacity='0'; t.style.transition='opacity .4s'; setTimeout(()=>t.remove(),400); }, 4000);
+});
+
+// Apply progress bar widths from data attributes to avoid inline Jinja in CSS.
+document.querySelectorAll('.js-hours-fill').forEach((el) => {
+  const raw = Number(el.dataset.width || 0);
+  const pct = Math.max(0, Math.min(100, raw));
+  el.style.width = `${pct}%`;
+});
+
+const assignCategory = document.getElementById('assign-category');
+const assignClass = document.getElementById('assign-class');
+const assignTrainer = document.getElementById('assign-trainer');
+const assignDate = document.getElementById('assign-date');
+const assignStart = document.getElementById('assign-start');
+const assignEnd = document.getElementById('assign-end');
+
+if (assignCategory && assignClass && assignTrainer) {
+  const allClassOptions = Array.from(assignClass.options).map(o => ({
+    value: o.value,
+    text: o.textContent,
+    category: (o.dataset.category || '').trim()
+  }));
+
+  function refillClassOptions() {
+    const selectedCategory = (assignCategory.value || '').toLowerCase();
+    const currentValue = assignClass.value;
+    assignClass.innerHTML = '';
+
+    allClassOptions.forEach(o => {
+      if (!o.value || !selectedCategory || (o.category || '').trim().toLowerCase() === selectedCategory) {
+        const opt = document.createElement('option');
+        opt.value = o.value;
+        opt.textContent = o.text;
+        if (o.category) opt.dataset.category = o.category;
+        assignClass.appendChild(opt);
+      }
+    });
+
+    if (Array.from(assignClass.options).some(o => o.value === currentValue)) {
+      assignClass.value = currentValue;
+    }
+  }
+
+  async function refreshTrainerAvailability() {
+    const category = assignCategory.value || '';
+    const params = new URLSearchParams({
+      category: category,
+      assigned_date: assignDate?.value || '',
+      start_time: assignStart?.value || '',
+      end_time: assignEnd?.value || ''
+    });
+
+    try {
+      const resp = await fetch('/api/trainers/availability?' + params.toString());
+      if (!resp.ok) return;
+      const data = await resp.json();
+      const currentTrainer = assignTrainer.value;
+
+      assignTrainer.innerHTML = '<option value="">— Select Trainer —</option>';
+
+      (data.trainers || []).forEach(t => {
+        if (!category || t.category_match) {
+          const opt = document.createElement('option');
+          opt.value = String(t.id);
+          const mark = t.available ? 'Available' : 'Not Available';
+          opt.textContent = `${t.name} — ${mark}`;
+          if (!t.available) opt.disabled = true;
+          assignTrainer.appendChild(opt);
+        }
+      });
+
+      if (Array.from(assignTrainer.options).some(o => o.value === currentTrainer && !o.disabled)) {
+        assignTrainer.value = currentTrainer;
+      }
+    } catch (_err) {
+      // Keep current options if API call fails.
+    }
+  }
+
+  assignCategory.addEventListener('change', () => {
+    refillClassOptions();
+    refreshTrainerAvailability();
+  });
+  assignDate?.addEventListener('change', refreshTrainerAvailability);
+  assignStart?.addEventListener('change', refreshTrainerAvailability);
+  assignEnd?.addEventListener('change', refreshTrainerAvailability);
+
+  refillClassOptions();
+  refreshTrainerAvailability();
+}
+</script>
+</body>
+</html>
